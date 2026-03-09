@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖼 Image Compressor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #fceabb, #f8b500);
+    margin: 0;
+  }
+
+  h1 {
+    margin-bottom: 25px;
+    font-size: 2rem;
+    color: #333;
+    text-shadow: 1px 1px 2px #fff;
+  }
+
+  .container {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  input[type="file"] {
+    margin-bottom: 20px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  input[type="file"]:hover {
+    border-color: #4CAF50;
+  }
+
+  label {
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #555;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 300px;
+    height: 10px;
+    border-radius: 5px;
+    background: #eee;
+    outline: none;
+    margin-bottom: 25px;
+    transition: background 0.3s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #4CAF50;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: background 0.3s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    background: #45a049;
+  }
+
+  button {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #4CAF50, #81C784);
+    border: none;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+
+  img {
+    margin-top: 25px;
+    max-width: 300px;
+    border-radius: 15px;
+    border: 2px solid #ccc;
+    padding: 5px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  span#qualityValue {
+    color: #4CAF50;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<h1>🖼 Image Compressor</h1>
+<div class="container">
+  <input type="file" id="imageInput" accept="image/*">
+  <label for="quality">Quality (<span id="qualityValue">80</span>%)</label>
+  <input type="range" id="quality" min="10" max="100" value="80">
+  <button id="compressBtn">Compress & Download</button>
+  <img id="preview" src="" alt="Preview will appear here">
+</div>
+
+<script>
+const imageInput = document.getElementById('imageInput');
+const qualitySlider = document.getElementById('quality');
+const qualityValue = document.getElementById('qualityValue');
+const compressBtn = document.getElementById('compressBtn');
+const preview = document.getElementById('preview');
+
+let imgFile;
+
+imageInput.addEventListener('change', (e) => {
+  imgFile = e.target.files[0];
+  if (imgFile) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      preview.src = reader.result;
+    };
+    reader.readAsDataURL(imgFile);
+  }
+});
+
+qualitySlider.addEventListener('input', () => {
+  qualityValue.textContent = qualitySlider.value;
+});
+
+compressBtn.addEventListener('click', () => {
+  if (!imgFile) {
+    alert('Please select an image first!');
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const img = new Image();
+    img.src = event.target.result;
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const quality = qualitySlider.value / 100;
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'compressed.jpg';
+        a.click();
+        URL.revokeObjectURL(url);
+      }, 'image/jpeg', quality);
+    }
+  };
+  reader.readAsDataURL(imgFile);
+});
+</script>
+
+</body>
+</html>
